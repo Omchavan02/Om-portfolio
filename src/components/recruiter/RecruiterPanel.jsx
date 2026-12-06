@@ -27,43 +27,43 @@ function RecruiterPanel() {
   const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
-    <section id="hero" className="section-shell recruiter-briefing-bg min-h-[calc(100vh-90px)] px-5 py-12 md:px-10">
-      <div className="recruiter-status-strip relative z-10 mx-auto mb-5 flex max-w-[1500px] flex-wrap items-center justify-between gap-3">
+    <section id="hero" className="section-shell recruiter-briefing-bg hero-section-shell min-h-[calc(100vh-90px)] px-4 pt-8 pb-24 sm:px-5 sm:pt-12 sm:pb-20 md:px-10 md:py-12">
+      <div className="recruiter-status-strip relative z-10 mx-auto mb-5 flex max-w-[1500px] flex-wrap items-center justify-between gap-2 sm:gap-3">
         <span><i /> EXECUTIVE BRIEFING ACTIVE</span>
         <span>REVIEW PATH / PROFILE / PROOF / STACK / CONTACT</span>
         <strong>EST. READ TIME 15 SEC</strong>
       </div>
 
       <div className="relative z-10 mx-auto grid max-w-[1500px] gap-6 xl:grid-cols-[0.9fr_1.1fr]">
-        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="rounded-lg border border-cyan-500/20 bg-slate-950/80 p-6 backdrop-blur">
-          <div className="flex flex-col gap-6 sm:flex-row">
+        <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="rounded-lg border border-cyan-500/20 bg-slate-950/80 p-4 sm:p-6 backdrop-blur">
+          <div className="flex flex-col gap-5 sm:flex-row sm:gap-6">
             <motion.img
               initial={{ opacity: 0, scale: 0.92 }}
               animate={{ opacity: 1, scale: 1 }}
               src="/images/profile-main.jpeg"
               alt="Om Surendra Chavan"
-              className="h-44 w-44 rounded-lg border border-cyan-400/30 object-cover object-[center_10%] shadow-[0_0_30px_rgba(0,229,255,0.12)]"
+              className="mx-auto h-36 w-36 shrink-0 rounded-lg border border-cyan-400/30 object-cover object-[center_10%] shadow-[0_0_30px_rgba(0,229,255,0.12)] sm:mx-0 sm:h-44 sm:w-44"
             />
-            <div>
-              <p className="text-xs uppercase tracking-[0.35em] text-green-300">Executive Briefing Interface</p>
-              <h1 className="mt-3 text-4xl font-black text-white md:text-5xl">Om Surendra Chavan</h1>
-              <p className="mt-3 text-lg text-cyan-200">Computer Engineering Student / Full Stack Developer</p>
-              <p className="mt-2 text-slate-400">Available for internship and entry-level software engineering opportunities.</p>
+            <div className="min-w-0">
+              <p className="text-xs uppercase tracking-[0.2em] sm:tracking-[0.35em] text-green-300">Executive Briefing Interface</p>
+              <h1 className="mt-3 text-3xl sm:text-4xl font-black text-white md:text-5xl">Om Surendra Chavan</h1>
+              <p className="mt-3 text-base sm:text-lg text-cyan-200">Computer Engineering Student / Full Stack Developer</p>
+              <p className="mt-2 text-sm sm:text-base text-slate-400">Available for internship and entry-level software engineering opportunities.</p>
 
-              <div className="mt-4 grid grid-cols-2 gap-3">
+              <div className="mt-4 grid grid-cols-1 min-[400px]:grid-cols-2 gap-3">
                 {/* Availability */}
-                <div className="rounded-md border border-green-500/20 bg-green-500/5 p-3 flex items-center gap-2">
-                  <CheckCircle size={16} className="text-green-400" />
-                  <div>
-                    <p className="text-xs uppercase tracking-[0.2em] text-green-300">Availability</p>
+                <div className="rounded-md border border-green-500/20 bg-green-500/5 p-3 flex items-center gap-2 min-w-0">
+                  <CheckCircle size={16} className="shrink-0 text-green-400" />
+                  <div className="min-w-0">
+                    <p className="text-xs uppercase tracking-[0.12em] sm:tracking-[0.2em] text-green-300">Availability</p>
                     <p className="text-sm font-semibold text-white">Open to Hire</p>
                   </div>
                 </div>
                 {/* Response Time */}
-                <div className="rounded-md border border-cyan-500/20 bg-cyan-500/5 p-3 flex items-center gap-2">
-                  <Clock size={16} className="text-cyan-400" />
-                  <div>
-                    <p className="text-xs uppercase tracking-[0.2em] text-cyan-300">Response Time</p>
+                <div className="rounded-md border border-cyan-500/20 bg-cyan-500/5 p-3 flex items-center gap-2 min-w-0">
+                  <Clock size={16} className="shrink-0 text-cyan-400" />
+                  <div className="min-w-0">
+                    <p className="text-xs uppercase tracking-[0.12em] sm:tracking-[0.2em] text-cyan-300">Response Time</p>
                     <p className="text-sm font-semibold text-white">&lt; 24 Hours</p>
                   </div>
                 </div>
@@ -75,7 +75,7 @@ function RecruiterPanel() {
             {quickLinks.map((item) => {
               const Icon = item.icon;
               return (
-                <a key={item.label} href={item.href} target={item.href.startsWith("http") || item.href.endsWith(".pdf") ? "_blank" : undefined} rel="noreferrer" className="mission-button justify-center">
+                <a key={item.label} href={item.href} target={item.href.startsWith("http") || item.href.endsWith(".pdf") ? "_blank" : undefined} rel="noreferrer" className="mission-button min-h-[44px] justify-center">
                   <Icon size={17} /> {item.label}
                 </a>
               );
@@ -83,7 +83,7 @@ function RecruiterPanel() {
           </div>
 
           <div className="mt-6 rounded-lg border border-green-400/20 bg-green-400/5 p-4">
-            <p className="text-xs uppercase tracking-[0.3em] text-green-300">Recruiter Fast Track</p>
+            <p className="text-xs uppercase tracking-[0.24em] sm:tracking-[0.3em] text-green-300">Recruiter Fast Track</p>
             <div className="mt-4 grid grid-cols-2 gap-3">
               {[
                 ["Top Projects", "project-database"],
@@ -91,7 +91,7 @@ function RecruiterPanel() {
                 ["Experience", "internship-dossier"],
                 ["Contact", "secure-transmission"],
               ].map(([label, id]) => (
-                <button key={label} onClick={() => scrollTo(id)} className="rounded-md border border-cyan-500/20 px-3 py-2 text-sm text-cyan-200 hover:border-cyan-300 hover:bg-cyan-400/10">
+                <button key={label} onClick={() => scrollTo(id)} className="min-h-[44px] rounded-md border border-cyan-500/20 px-3 py-2 text-sm text-cyan-200 hover:border-cyan-300 hover:bg-cyan-400/10">
                   {label}
                 </button>
               ))}

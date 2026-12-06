@@ -7,6 +7,7 @@ function MainLayout() {
       <Navbar />
 
       <main className="relative z-10">
+        <div id="omx-system-toast-slot" className="xl:hidden" />
         <Outlet />
       </main>
 

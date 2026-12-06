@@ -4,7 +4,7 @@ import TransmissionForm from "../components/contact/TransmissionForm";
 
 function SecureTransmission({ compact = false }) {
   return (
-    <section id="secure-transmission" className={`section-shell transmission-bg px-5 md:px-10 ${compact ? "py-14" : "py-20"}`}>
+    <section id="secure-transmission" className={`section-shell transmission-bg px-5 pb-28 md:px-10 md:pb-40 xl:pb-52 ${compact ? "pt-14" : "pt-20"}`}>
       <div className="relative z-10 mx-auto max-w-7xl">
         <div className="mb-12">
           <p className="mb-3 text-sm uppercase tracking-[0.4em] text-cyan-400">Secure Transmission</p>

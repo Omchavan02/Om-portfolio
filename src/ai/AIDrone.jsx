@@ -115,7 +115,7 @@ function AIDrone() {
           style={{ border: `1px solid ${current.color}` }}
         />
 
-        <div className="h-[182px] w-[220px]">
+        <div className="pointer-events-none h-[182px] w-[220px] [&_*]:!pointer-events-none">
           <MainScene />
         </div>
       </motion.div>

@@ -1,20 +1,33 @@
 import { useEffect, useRef, useState } from "react";
+import { useRecruiterMode } from "../context/RecruiterContext";
+
+const STANDARD_SECTIONS = [
+  "hero",
+  "command-console",
+  "project-database",
+  "skills-reactor",
+  "core-evolution",
+  "internship-dossier",
+  "achievement-wall",
+  "secure-transmission",
+];
+
+const RECRUITER_SECTIONS = [
+  "hero",
+  "project-database",
+  "skills-reactor",
+  "internship-dossier",
+  "secure-transmission",
+];
 
 export default function useActiveSection() {
+  const { recruiterMode } = useRecruiterMode();
   const [activeSection, setActiveSection] = useState("hero");
   const activeSectionRef = useRef("hero");
 
   useEffect(() => {
-    const sections = [
-      "hero",
-      "command-console",
-      "project-database",
-      "skills-reactor",
-      "core-evolution",
-      "internship-dossier",
-      "achievement-wall",
-      "secure-transmission",
-    ];
+    const sections = recruiterMode ? RECRUITER_SECTIONS : STANDARD_SECTIONS;
+    activeSectionRef.current = "hero";
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -45,8 +58,15 @@ export default function useActiveSection() {
       }
     });
 
-    return () => observer.disconnect();
-  }, []);
+    const frameId = window.requestAnimationFrame(() => {
+      setActiveSection(activeSectionRef.current);
+    });
+
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      observer.disconnect();
+    };
+  }, [recruiterMode]);
 
   return activeSection;
 }
