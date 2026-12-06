@@ -2,7 +2,7 @@ import RecruiterToggle from "../recruiter/RecruiterToggle";
 import { useRecruiterMode } from "../../context/RecruiterContext";
 import useActiveSection from "../../hooks/useActiveSection";
 import { Menu, X, Terminal } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const moduleNavigation = [
   { id: "hero", label: "Command" },
@@ -27,7 +27,34 @@ function Navbar() {
   const { recruiterMode } = useRecruiterMode();
   const activeSection = useActiveSection();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const headerRef = useRef(null);
+  const toggleButtonRef = useRef(null);
   const items = recruiterMode ? recruiterNavigation : moduleNavigation;
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setMobileOpen(false);
+        toggleButtonRef.current?.focus();
+      }
+    };
+
+    const handlePointerDown = (event) => {
+      if (headerRef.current && !headerRef.current.contains(event.target)) {
+        setMobileOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    document.addEventListener("pointerdown", handlePointerDown);
+
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [mobileOpen]);
 
   const activateModule = (id) => {
     const target = document.getElementById(id);
@@ -36,27 +63,37 @@ function Navbar() {
     setMobileOpen(false);
   };
 
+  const openTerminal = () => {
+    setMobileOpen(false);
+    window.dispatchEvent(new CustomEvent("omx:terminal"));
+  };
+
   return (
-    <header className={`mission-nav sticky top-0 z-[70] ${recruiterMode ? "is-recruiter" : ""}`}>
-      <div className="nav-frame mx-auto flex max-w-[1600px] items-center justify-between gap-5 px-4 py-4 md:px-8">
+    <header ref={headerRef} className={`mission-nav sticky top-0 z-[70] ${recruiterMode ? "is-recruiter" : ""}`}>
+      <div className="nav-frame mx-auto flex max-w-[1600px] items-center justify-between gap-2 px-3 py-3 sm:gap-5 sm:px-4 sm:py-4 md:px-8 xl:gap-3 min-[1380px]:gap-5">
         {/* OM-X Logo */}
-        <button onClick={() => activateModule("hero")} className="group flex select-none items-center gap-3 text-left">
-          <span className="brand-reactor">
+        <button
+          type="button"
+          onClick={() => activateModule("hero")}
+          className="group flex shrink-0 select-none items-center gap-2 text-left sm:gap-3"
+        >
+          <span className="brand-reactor" aria-hidden="true">
             <span />
           </span>
           <span>
-            <span className="block text-2xl font-black tracking-[0.18em] text-white">OM-X</span>
+            <span className="block text-lg font-black tracking-[0.14em] text-white sm:text-2xl sm:tracking-[0.18em]">OM-X</span>
           </span>
         </button>
 
         {/* Navigation */}
-        <nav className="hidden items-center xl:flex gap-2">
+        <nav className="hidden items-center xl:flex xl:gap-1.5 min-[1380px]:gap-2" aria-label="Primary navigation">
           {items.map((item) => (
             <button
               key={item.id}
+              type="button"
               onClick={() => activateModule(item.id)}
               className={`
-                relative px-6 py-3 rounded-lg font-semibold text-white/80
+                relative px-3.5 py-3 text-sm min-[1380px]:px-6 min-[1380px]:text-base rounded-lg font-semibold text-white/80
                 transition-all duration-300 hover:text-cyan-300 hover:bg-cyan-500/10
                 ${activeSection === item.id ? "text-cyan-300 bg-cyan-500/15" : ""}
               `}
@@ -71,33 +108,43 @@ function Navbar() {
         </nav>
 
         {/* Right Side */}
-        <div className="flex items-center gap-4">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-4 xl:gap-2.5 min-[1380px]:gap-4">
           <button
-            onClick={() => window.dispatchEvent(new CustomEvent("omx:terminal"))}
+            type="button"
+            onClick={openTerminal}
             className="nav-terminal hidden md:flex items-center gap-2 px-4 py-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20 hover:border-cyan-400 transition-all"
             title="Open command terminal"
           >
-            <Terminal size={16} />
+            <Terminal size={16} aria-hidden="true" />
             <span className="font-semibold">CMD</span>
             <kbd className="text-[10px] px-1 py-0.5 rounded bg-white/10 border border-white/20">/</kbd>
           </button>
-          <RecruiterToggle />
+          <RecruiterToggle onToggle={() => setMobileOpen(false)} />
           <button
+            ref={toggleButtonRef}
+            type="button"
             onClick={() => setMobileOpen((value) => !value)}
             className="nav-mobile-toggle xl:hidden"
-            aria-label="Toggle navigation"
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation-drawer"
+            aria-label={mobileOpen ? "Close navigation" : "Toggle navigation"}
           >
-            {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+            {mobileOpen ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
           </button>
         </div>
       </div>
 
       {/* Mobile Nav */}
       {mobileOpen && (
-        <nav className="nav-mobile-grid xl:hidden">
+        <nav
+          id="mobile-navigation-drawer"
+          aria-label="Mobile navigation"
+          className="nav-mobile-grid xl:hidden"
+        >
           {items.map((item, index) => (
             <button
               key={item.id}
+              type="button"
               onClick={() => activateModule(item.id)}
               className={activeSection === item.id ? "is-active" : ""}
             >
@@ -105,6 +152,15 @@ function Navbar() {
               {item.label}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={openTerminal}
+            className="nav-mobile-terminal col-span-2 md:hidden"
+          >
+            <Terminal size={16} aria-hidden="true" />
+            <span>Open Command Terminal</span>
+            <kbd>/</kbd>
+          </button>
         </nav>
       )}
     </header>

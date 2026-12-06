@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { motion } from "framer-motion";
 import terminalCommands from "./terminalCommands";
 
@@ -96,22 +97,24 @@ function CommandTerminal({ onClose }) {
     setCommand("");
   };
 
-  return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[99999] bg-black/80 p-4 backdrop-blur-md">
-      <div className="mx-auto mt-8 h-[86vh] max-w-5xl rounded-lg border border-cyan-500/25 bg-slate-950 p-5 shadow-[0_0_80px_rgba(0,229,255,0.25)]">
-        <div className="mb-4 flex items-center justify-between">
-          <div>
-            <p className="text-xs uppercase tracking-[0.35em] text-cyan-400">Mission Control Console</p>
-            <h2 className="mt-1 text-2xl font-bold text-white">OM-X Command Terminal</h2>
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[99999] flex items-center justify-center overflow-y-auto bg-black/80 p-3 backdrop-blur-md sm:p-4">
+      <div className="flex h-[86dvh] max-h-[calc(100dvh_-_1.5rem)] w-full max-w-5xl flex-col overflow-hidden rounded-lg border border-cyan-500/25 bg-slate-950 p-4 shadow-[0_0_80px_rgba(0,229,255,0.25)] sm:p-5">
+        <div className="mb-3 flex shrink-0 items-center justify-between gap-3 sm:mb-4">
+          <div className="min-w-0">
+            <p className="text-xs uppercase tracking-[0.24em] text-cyan-400 sm:tracking-[0.35em]">Mission Control Console</p>
+            <h2 className="mt-1 text-xl font-bold text-white sm:text-2xl">OM-X Command Terminal</h2>
           </div>
-          <button onClick={onClose} className="rounded-md border border-red-400/30 px-3 py-2 text-red-300 hover:bg-red-400/10">ESC</button>
+          <button onClick={onClose} className="shrink-0 rounded-md border border-red-400/30 px-3 py-2 text-red-300 hover:bg-red-400/10">ESC</button>
         </div>
 
-        <div ref={outputRef} className="mb-4 h-[56vh] overflow-y-auto rounded-lg border border-cyan-500/10 bg-black p-4 font-mono text-sm text-green-300">
+        <div ref={outputRef} className="mb-3 min-h-0 flex-1 overflow-y-auto rounded-lg border border-cyan-500/10 bg-black p-3.5 font-mono text-sm text-green-300 sm:mb-4 sm:p-4">
           {history.map((line, index) => <p key={`${line}-${index}`}>{line}</p>)}
         </div>
 
-        <div className="mb-4 flex flex-wrap gap-2">
+        <div className="mb-3 flex shrink-0 flex-wrap gap-2 sm:mb-4">
           {suggestions.map((item) => (
             <button key={item} onClick={() => executeCommand(item)} className="rounded-full border border-cyan-500/20 px-3 py-1 text-xs uppercase tracking-[0.16em] text-cyan-200 hover:border-cyan-300 hover:bg-cyan-400/10">
               {item}
@@ -119,7 +122,7 @@ function CommandTerminal({ onClose }) {
           ))}
         </div>
 
-        <div className="flex items-center gap-3 rounded-lg border border-cyan-500/20 bg-slate-900/70 px-4 py-3">
+        <div className="flex shrink-0 items-center gap-3 rounded-lg border border-cyan-500/20 bg-slate-900/70 px-4 py-3">
           <span className="animate-pulse font-bold text-cyan-400">&gt;</span>
           <input
             ref={inputRef}
@@ -134,11 +137,12 @@ function CommandTerminal({ onClose }) {
               }
             }}
             placeholder="Enter command..."
-            className="w-full bg-transparent font-mono text-cyan-200 outline-none"
+            className="min-w-0 w-full bg-transparent font-mono text-cyan-200 outline-none"
           />
         </div>
       </div>
-    </motion.div>
+    </motion.div>,
+    document.body
   );
 }
 

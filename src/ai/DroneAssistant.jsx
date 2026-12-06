@@ -4,11 +4,16 @@ import { createPortal } from "react-dom";
 import { NOTIFICATIONS } from "../data/notifications";
 import executeCommand from "../ai/assistant";
 import AIAssistantAvatar from "../3d/components/AIAssistantAvatar";
+import { useRecruiterMode } from "../context/RecruiterContext";
 
 function DroneAssistant() {
+  const { recruiterMode } = useRecruiterMode();
   const [open, setOpen] = useState(false);
   const [isHovered, setIsHovered] = useState(false);
   const [notification, setNotification] = useState("");
+  const [isCompactViewport, setIsCompactViewport] = useState(() =>
+    typeof window !== "undefined" ? window.matchMedia("(max-width: 1279px)").matches : false
+  );
   const [command, setCommand] = useState("");
   const [isTyping, setIsTyping] = useState(false);
   const [history, setHistory] = useState([
@@ -31,6 +36,15 @@ function DroneAssistant() {
     "Resume",
     "Contact",
   ];
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mediaQuery = window.matchMedia("(max-width: 1279px)");
+    const updateViewport = () => setIsCompactViewport(mediaQuery.matches);
+    updateViewport();
+    mediaQuery.addEventListener("change", updateViewport);
+    return () => mediaQuery.removeEventListener("change", updateViewport);
+  }, []);
 
   useEffect(() => {
     let index = 0;
@@ -106,28 +120,72 @@ function DroneAssistant() {
     setCommand("");
   };
 
-  return createPortal(
+  const compactToastSlot =
+    isCompactViewport && typeof document !== "undefined"
+      ? document.getElementById("omx-system-toast-slot")
+      : null;
+
+  return (
     <>
-      {/* SYSTEM NOTIFICATION */}
-
-      <AnimatePresence>
-        {notification && (
-          <motion.div
-            initial={{ opacity: 0, x: 100 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0 }}
-            className="fixed right-28 top-24 z-[999]"
-          >
-            <div className="rounded-lg border border-cyan-500/30 bg-slate-950/90 px-4 py-3 backdrop-blur-xl">
-              <p className="text-xs uppercase tracking-[0.3em] text-cyan-400">
-                System Update
-              </p>
-
-              <p className="mt-1 text-sm text-slate-300">{notification}</p>
-            </div>
-          </motion.div>
+      {compactToastSlot &&
+        createPortal(
+          <AnimatePresence>
+            {notification && (
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.25 }}
+                className="drone-system-toast pointer-events-none overflow-hidden bg-[#01040a]/75 border-b border-cyan-500/15"
+              >
+                <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-3 px-4 py-2 sm:px-5 md:px-8 lg:px-10">
+                  <p className="shrink-0 text-[10px] uppercase tracking-[0.22em] text-cyan-400">
+                    System Update
+                  </p>
+                  <p className="truncate text-right text-xs text-slate-300">{notification}</p>
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          compactToastSlot
         )}
-      </AnimatePresence>
+
+      {createPortal(
+        <>
+          {/* SYSTEM NOTIFICATION (DESKTOP) */}
+
+          {!compactToastSlot && (
+            <AnimatePresence>
+              {notification && (
+                <motion.div
+                  initial={{ opacity: 0, x: 100 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0 }}
+                  className={`drone-system-toast pointer-events-none fixed z-[999] ${
+                    recruiterMode ? "right-8 top-[92px]" : "right-28 top-24"
+                  }`}
+                >
+                  {recruiterMode ? (
+                    <div className="flex items-center gap-3 rounded-lg border border-cyan-500/30 bg-slate-950/90 px-3.5 py-2 backdrop-blur-xl">
+                      <p className="text-[10px] uppercase tracking-[0.26em] text-cyan-400">
+                        System Update
+                      </p>
+                      <span className="h-3 w-px bg-cyan-500/25" aria-hidden="true" />
+                      <p className="text-xs text-slate-300">{notification}</p>
+                    </div>
+                  ) : (
+                    <div className="rounded-lg border border-cyan-500/30 bg-slate-950/90 px-4 py-3 backdrop-blur-xl">
+                      <p className="text-xs uppercase tracking-[0.3em] text-cyan-400">
+                        System Update
+                      </p>
+
+                      <p className="mt-1 text-sm text-slate-300">{notification}</p>
+                    </div>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          )}
 
       {/* MESSAGE PANEL */}
 
@@ -137,14 +195,14 @@ function DroneAssistant() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="fixed bottom-28 right-10 z-[999]"
+            className="fixed bottom-[120px] left-3 right-3 z-[999] sm:left-auto sm:right-6 md:bottom-[152px] md:right-10 xl:bottom-[216px]"
           >
-            <div className="w-[520px] rounded-xl border border-cyan-500/30 bg-slate-950/95 p-4 backdrop-blur-xl">
-              <p className="mb-3 text-xs uppercase tracking-[0.3em] text-cyan-400">
+            <div className="flex max-h-[min(420px,calc(100dvh_-_136px))] w-full flex-col rounded-xl border border-cyan-500/30 bg-slate-950/95 p-3.5 backdrop-blur-xl sm:w-[min(520px,calc(100vw_-_3rem))] sm:p-4 md:max-h-[min(440px,calc(100dvh_-_168px))] xl:max-h-[min(440px,calc(100dvh_-_232px))]">
+              <p className="mb-3 shrink-0 text-xs uppercase tracking-[0.3em] text-cyan-400">
                 OM-X AI COMMAND CENTER
               </p>
 
-              <div className="mb-4 h-64 overflow-y-auto rounded-lg border border-cyan-500/20 bg-black/50 p-3">
+              <div className="mb-3 min-h-0 flex-1 overflow-y-auto rounded-lg border border-cyan-500/20 bg-black/50 p-3 sm:mb-4">
                 <pre className="whitespace-pre-wrap text-sm text-cyan-300">
                   {history.join("\n\n")}
                 </pre>
@@ -180,7 +238,7 @@ function DroneAssistant() {
                 </div>
               </div>
 
-              <form onSubmit={handleCommand}>
+              <form onSubmit={handleCommand} className="shrink-0">
                 <input
                   value={command}
                   onChange={(e) => setCommand(e.target.value)}
@@ -217,24 +275,7 @@ function DroneAssistant() {
         onClick={() => setOpen(!open)}
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className="
-          fixed
-          bottom-8
-          right-8
-          z-[99999]
-          w-64
-          h-64
-          cursor-pointer
-          relative
-        "
-        style={{
-          position: "fixed",
-          right: "-32px",
-          bottom: "-25px",
-          width: "220px",
-          height: "220px",
-          zIndex: 999999
-        }}
+        className="drone-assistant-trigger cursor-pointer"
       >
         {/* Pulse Effect */}
         <motion.div
@@ -253,8 +294,10 @@ function DroneAssistant() {
             top-1/2
             -translate-x-1/2
             -translate-y-1/2
-            w-32
-            h-32
+            w-20
+            h-20
+            md:w-32
+            md:h-32
             rounded-full
             border
             border-cyan-500/40
@@ -301,8 +344,10 @@ function DroneAssistant() {
           )}
         </AnimatePresence>
       </motion.div>
-    </>,
-    document.body
+        </>,
+        document.body
+      )}
+    </>
   );
 }
 

@@ -30,29 +30,56 @@ function SkillReactor() {
 
         <div className="mt-14 grid items-center gap-12 xl:grid-cols-[1fr_0.8fr]">
           {/* PHASE 2: INCREASED REACTOR SIZE BY ~20% */}
-          <div className="relative mx-auto aspect-square w-full max-w-[710px]">
-            <EngineeringGenome activeCategory={activeCategory} />
+          <div className="space-y-6">
+            <div className="relative mx-auto aspect-square w-full max-w-[340px] md:max-w-[710px]">
+              <EngineeringGenome activeCategory={activeCategory} />
 
-            {/* PHASE 3: 6 ENGINEERING SECTOR NODES */}
-            {groups.map((group, index) => {
-              const active = activeCategory === group.category;
-              return (
-                <button
-                  key={group.category}
-                  onClick={() => setActiveCategory(group.category)}
-                  data-drone-scan={`${group.category} sector node`}
-                  style={nodePositions[index]}
-                  className={`reactor-node absolute min-w-36 -translate-x-1/2 -translate-y-1/2 border px-4 py-4 text-center transition-all duration-300 ${
-                    active
-                      ? "border-cyan-300 bg-cyan-400/20 text-cyan-50 shadow-[0_0_50px_rgba(0,229,255,0.4)]"
-                      : "border-slate-700 bg-slate-950/90 text-slate-300 hover:border-cyan-400/50 hover:shadow-[0_0_30px_rgba(0,229,255,0.15)]"
-                  }`}
-                >
-                  <span className="block text-xs uppercase tracking-[0.2em] font-semibold">{group.category}</span>
-                  <span className="mt-1 block text-[10px] text-slate-500">{group.items.length} technologies</span>
-                </button>
-              );
-            })}
+              {/* PHASE 3: 6 ENGINEERING SECTOR NODES (DESKTOP/TABLET RADIAL) */}
+              {groups.map((group, index) => {
+                const active = activeCategory === group.category;
+                return (
+                  <button
+                    key={group.category}
+                    onClick={() => setActiveCategory(group.category)}
+                    data-drone-scan={`${group.category} sector node`}
+                    style={nodePositions[index]}
+                    className={`reactor-node absolute hidden min-w-36 -translate-x-1/2 -translate-y-1/2 border px-4 py-4 text-center transition-all duration-300 md:block ${
+                      active
+                        ? "border-cyan-300 bg-cyan-400/20 text-cyan-50 shadow-[0_0_50px_rgba(0,229,255,0.4)]"
+                        : "border-slate-700 bg-slate-950/90 text-slate-300 hover:border-cyan-400/50 hover:shadow-[0_0_30px_rgba(0,229,255,0.15)]"
+                    }`}
+                  >
+                    <span className="block text-xs uppercase tracking-[0.2em] font-semibold">{group.category}</span>
+                    <span className="mt-1 block text-[10px] text-slate-500">{group.items.length} technologies</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* MOBILE 2-COLUMN SECTOR SELECTOR (<768px) */}
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3 md:hidden">
+              {groups.map((group) => {
+                const active = activeCategory === group.category;
+                return (
+                  <button
+                    key={group.category}
+                    type="button"
+                    onClick={() => setActiveCategory(group.category)}
+                    data-drone-scan={`${group.category} sector node`}
+                    className={`reactor-node min-h-[44px] w-full min-w-0 border px-2.5 py-3 text-center transition-all duration-300 ${
+                      active
+                        ? "border-cyan-300 bg-cyan-400/20 text-cyan-50 shadow-[0_0_50px_rgba(0,229,255,0.4)]"
+                        : "border-slate-700 bg-slate-950/90 text-slate-300 hover:border-cyan-400/50 hover:shadow-[0_0_30px_rgba(0,229,255,0.15)]"
+                    }`}
+                  >
+                    <span className="block break-words text-[11px] font-semibold uppercase tracking-[0.12em] sm:text-xs sm:tracking-[0.18em]">
+                      {group.category}
+                    </span>
+                    <span className="mt-1 block text-[10px] text-slate-500">{group.items.length} technologies</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* PHASE 5: REDESIGNED RIGHT-SIDE INFORMATION PANEL */}

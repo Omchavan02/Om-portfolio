@@ -57,21 +57,21 @@ function AchievementModal({ achievement, onClose }) {
         onClick={(event) => event.stopPropagation()}
         className="mx-auto max-w-4xl border border-cyan-400/20 bg-slate-950/90"
       >
-        <header className="flex items-start justify-between gap-5 border-b border-cyan-400/15 p-6 md:p-8">
-          <div className="flex gap-4">
-            <Award className="mt-1 shrink-0 text-yellow-300" size={34} />
-            <div>
-              <p className="text-xs uppercase tracking-[0.32em] text-cyan-300">Achievement Vault / Verified Record</p>
-              <h2 className="mt-3 text-3xl font-black text-white md:text-5xl">{achievement.title}</h2>
-              <p className="mt-3 text-sm text-slate-400">{achievement.issuer} / {achievement.date}</p>
+        <header className="flex items-start justify-between gap-3 border-b border-cyan-400/15 p-4 sm:gap-5 sm:p-6 md:p-8">
+          <div className="flex min-w-0 flex-1 gap-3 sm:gap-4">
+            <Award className="mt-1 shrink-0 text-yellow-300" size={30} />
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] uppercase tracking-[0.2em] text-cyan-300 sm:text-xs sm:tracking-[0.32em]">Achievement Vault / Verified Record</p>
+              <h2 className="mt-2 break-words text-2xl font-black text-white sm:mt-3 sm:text-3xl md:text-5xl">{achievement.title}</h2>
+              <p className="mt-2 break-words text-sm text-slate-400 sm:mt-3">{achievement.issuer} / {achievement.date}</p>
             </div>
           </div>
-          <button onClick={onClose} className="border border-cyan-400/20 p-2 text-cyan-200 hover:bg-cyan-400/10" aria-label="Close record">
+          <button onClick={onClose} className="shrink-0 border border-cyan-400/20 p-2 text-cyan-200 hover:bg-cyan-400/10" aria-label="Close record">
             <X size={20} />
           </button>
         </header>
 
-        <div className="p-6 md:p-8 space-y-6">
+        <div className="space-y-6 p-4 sm:p-6 md:p-8">
           <div className="border border-yellow-300/15 bg-yellow-300/[0.02] p-5">
             <p className="text-xs uppercase tracking-[0.25em] text-yellow-300">{achievement.category}</p>
             <p className="mt-3 text-lg leading-relaxed text-slate-300">{achievement.description}</p>
@@ -241,21 +241,21 @@ function AchievementModal({ achievement, onClose }) {
 
               {certificateExists ? (
                 <div className="border border-cyan-400/15 bg-black/30 rounded-lg overflow-hidden">
-                  <div className="p-4 border-b border-cyan-400/10 flex items-center justify-between">
-                    <span className="text-sm text-slate-300">{currentCertificateTitle}</span>
-                    <div className="flex gap-3">
+                  <div className="flex flex-col gap-3 border-b border-cyan-400/10 p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <span className="min-w-0 break-words text-sm text-slate-300">{currentCertificateTitle}</span>
+                    <div className="flex flex-wrap gap-2 sm:gap-3">
                       <a
                         href={currentCertificatePath}
                         target="_blank"
                         rel="noreferrer"
-                        className="mission-button secondary flex items-center gap-2"
+                        className="mission-button secondary flex flex-1 items-center justify-center gap-2 sm:flex-initial"
                       >
                         <ExternalLink size={16} /> View Certificate
                       </a>
                       <a
                         href={currentCertificatePath}
                         download
-                        className="mission-button flex items-center gap-2"
+                        className="mission-button flex flex-1 items-center justify-center gap-2 sm:flex-initial"
                       >
                         <Download size={16} /> Download Certificate
                       </a>

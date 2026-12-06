@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRecruiterMode } from "../context/RecruiterContext";
 
 import Hero from "../sections/Hero";
@@ -20,11 +20,63 @@ import SectionReveal from "../components/animations/SectionReveal";
 function Home() {
   const { recruiterMode, showBootScreen } = useRecruiterMode();
   const [terminalOpen, setTerminalOpen] = useState(false);
+  const terminalOpenRef = useRef(terminalOpen);
 
   useEffect(() => {
+    terminalOpenRef.current = terminalOpen;
+  }, [terminalOpen]);
+
+  useEffect(() => {
+    let cleanupTimer = null;
+    let activeGuardCleanup = null;
+
     const handler = (e) => {
-      if (e.key === "/" || (e.ctrlKey && e.key.toLowerCase() === "k")) {
+      const target = e.target;
+      const isEditable =
+        target instanceof HTMLElement &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+
+      if (e.ctrlKey && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        setTerminalOpen(true);
+        return;
+      }
+
+      if (e.key === "/" && !e.metaKey && !e.altKey && !terminalOpenRef.current && !isEditable) {
+        e.preventDefault();
+        activeGuardCleanup?.();
+
+        // Prevent the opening '/' keypress/char event from leaking into the newly focused terminal input.
+        const suppressSlashInput = (ev) => {
+          if (ev.type === "keypress" && ev.key === "/") {
+            ev.preventDefault();
+          } else if (ev.type === "beforeinput" && ev.data === "/") {
+            ev.preventDefault();
+            cleanupGuard();
+          }
+        };
+        const cleanupGuard = () => {
+          window.removeEventListener("keypress", suppressSlashInput, true);
+          window.removeEventListener("beforeinput", suppressSlashInput, true);
+          window.removeEventListener("keyup", onSlashKeyUp, true);
+          if (cleanupTimer !== null) {
+            window.clearTimeout(cleanupTimer);
+            cleanupTimer = null;
+          }
+          if (activeGuardCleanup === cleanupGuard) activeGuardCleanup = null;
+        };
+        const onSlashKeyUp = (ev) => {
+          if (ev.key === "/") cleanupGuard();
+        };
+
+        activeGuardCleanup = cleanupGuard;
+        window.addEventListener("keypress", suppressSlashInput, true);
+        window.addEventListener("beforeinput", suppressSlashInput, true);
+        window.addEventListener("keyup", onSlashKeyUp, true);
+        cleanupTimer = window.setTimeout(cleanupGuard, 100);
         setTerminalOpen(true);
       }
     };
@@ -33,6 +85,7 @@ function Home() {
     window.addEventListener("keydown", handler);
     window.addEventListener("omx:terminal", openTerminal);
     return () => {
+      activeGuardCleanup?.();
       window.removeEventListener("keydown", handler);
       window.removeEventListener("omx:terminal", openTerminal);
     };

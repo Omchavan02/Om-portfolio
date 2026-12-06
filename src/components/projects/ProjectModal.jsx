@@ -74,18 +74,18 @@ function ProjectModal({ project, onClose }) {
           onClick={(event) => event.stopPropagation()}
           className="mx-auto max-w-6xl border border-cyan-400/20 bg-slate-950/90 shadow-[0_0_80px_rgba(0,229,255,0.12)]"
         >
-          <header className="flex items-start justify-between gap-6 border-b border-cyan-400/15 p-6 md:p-8">
-            <div>
-              <p className="text-xs uppercase tracking-[0.34em] text-cyan-300">Classified Mission Dossier / MX-{String(project.id).padStart(3, "0")}</p>
-              <h2 className="mt-3 text-3xl font-black text-white md:text-5xl">{project.title}</h2>
-              <p className="mt-3 text-sm uppercase tracking-[0.18em] text-green-300">{project.status} / {project.category} / {project.year}</p>
+          <header className="flex items-start justify-between gap-3 border-b border-cyan-400/15 p-4 sm:gap-6 sm:p-6 md:p-8">
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] uppercase tracking-[0.2em] text-cyan-300 sm:text-xs sm:tracking-[0.34em]">Classified Mission Dossier / MX-{String(project.id).padStart(3, "0")}</p>
+              <h2 className="mt-2 break-words text-2xl font-black text-white sm:mt-3 sm:text-3xl md:text-5xl">{project.title}</h2>
+              <p className="mt-2 break-words text-xs uppercase tracking-[0.14em] text-green-300 sm:mt-3 sm:text-sm sm:tracking-[0.18em]">{project.status} / {project.category} / {project.year}</p>
             </div>
-            <button onClick={onClose} className="border border-cyan-400/20 p-2 text-cyan-200 hover:bg-cyan-400/10" aria-label="Close dossier">
+            <button onClick={onClose} className="shrink-0 border border-cyan-400/20 p-2 text-cyan-200 hover:bg-cyan-400/10" aria-label="Close dossier">
               <X size={20} />
             </button>
           </header>
 
-          <div className="space-y-6 p-6 md:p-8">
+          <div className="space-y-6 p-4 sm:p-6 md:p-8">
             {/* Mission Overview */}
             <section>
               <p className="text-xs uppercase tracking-[0.28em] text-cyan-300">Mission Overview</p>
@@ -165,7 +165,7 @@ function ProjectModal({ project, onClose }) {
                       role="button"
                       tabIndex={0}
                       aria-label={`Open ${project.title} screenshot ${index + 1}`}
-                      className="border border-cyan-400/15 bg-black/30 rounded-lg overflow-hidden aspect-video cursor-pointer transition-transform hover:scale-[1.02]"
+                      className="overflow-hidden rounded-lg border border-cyan-400/15 bg-black/30 cursor-pointer transition-transform hover:scale-[1.02]"
                       onClick={() => openLightbox(index)}
                       onKeyDown={(event) => {
                         if (event.key === "Enter" || event.key === " ") {
@@ -174,11 +174,13 @@ function ProjectModal({ project, onClose }) {
                         }
                       }}
                     >
-                      <img
-                        src={img}
-                        alt={`${project.title} screenshot ${index + 1}`}
-                        className="w-full h-full object-cover"
-                      />
+                      <div className="aspect-video overflow-hidden">
+                        <img
+                          src={img}
+                          alt={`${project.title} screenshot ${index + 1}`}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
                       {project.galleryCaptions?.[index] && (
                         <p className="border-t border-cyan-400/15 px-3 py-2 text-xs uppercase tracking-[0.18em] text-cyan-100">
                           {project.galleryCaptions[index]}
